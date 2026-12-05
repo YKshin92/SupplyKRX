@@ -11,7 +11,7 @@ async function authRequest(action:string,body?:object,signal?:AbortSignal){const
 const LOGIN_DOMAIN='supply-krx.vercel.app';
 export const toLoginId=(id:string)=>{const v=id.trim();return v.includes('@')?v:`${v.toLowerCase()}@${LOGIN_DOMAIN}`;};
 // Accounts are issued by the administrator (Descope console); there is no sign-up here, and the server refuses users without an issued role.
-function LoginFrame({children}:{children:React.ReactNode}){return <main className="auth-page"><section className="auth-card"><div className="eyebrow">PENSION FLOW</div><h1>연기금 수급 연구소</h1><p className="auth-intro">관리자가 발급한 아이디로 로그인하세요.</p>{children}<footer><ShieldCheck size={15}/> 계정이 필요하면 관리자에게 문의해 주세요.</footer></section></main>;}
+function LoginFrame({children}:{children:React.ReactNode}){return <main className="auth-page"><section className="auth-card"><div className="eyebrow">STOCK STRATEGY LAB</div><h1>주식 전략 연구소</h1><p className="auth-intro">관리자가 발급한 아이디로 로그인하세요.</p>{children}<footer><ShieldCheck size={15}/> 계정이 필요하면 관리자에게 문의해 주세요.</footer></section></main>;}
 function SessionGate(){
  const sdk=useDescope();const {isAuthenticated,isSessionLoading,sessionToken}=useSession();
  const [member,setMember]=useState<Member|null>(null),[checking,setChecking]=useState(false),[error,setError]=useState('');

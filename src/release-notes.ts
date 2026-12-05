@@ -2,6 +2,10 @@
 export type ReleaseTarget={tab:'market'|'explore'|'cases'|'simulation'|'signals'|'candidates';discovery?:'pension'|'ranks'|'rsi'|'highs';selector?:string;label:string};
 export type Release={id:string;date:string;title:string;targets:ReleaseTarget[];changes:string[];verified:string;limits?:string[];superseded?:string};
 export const RELEASES:Release[]=[
+ {id:'2026-12-05-rename-benchmark',date:'2026-12-05',title:'이름 변경: 주식 전략 연구소 · 자동매매 성과에 KOSPI200 ETF 비교',
+  targets:[{tab:'market',label:'주식 전략 연구소'}],
+  changes:['사이트 이름을 ‘연기금 수급 연구소’에서 ‘주식 전략 연구소’로 바꿨습니다. 주소(supply-krx.vercel.app)와 기능은 그대로입니다.','자동매매 · 매매 성과에 ‘같은 기간 KOSPI200 ETF와 비교’를 더했습니다. 봇 시작일 종가에 KODEX 200을 사서 그대로 들고 있었을 때의 누적 수익률과 봇의 차이를 항상 나란히 보여 주고, 일별 표에도 봇 누적 · ETF 누적 · 차이를 넣었습니다.'],
+  verified:'비교 계산 시험 · 화면 확인 2026-12-05',limits:['ETF는 분배금을 뺀 가격 기준, 매매 비용 미포함','ETF 종가가 없는 날은 비워 둠']},
  {id:'2026-11-25-semis-stage',date:'2026-11-25',title:'반도체 지수: 사이클 단계 자동 판정',
   targets:[{tab:'market',selector:'.semi-stage',label:'시장 현황 · 반도체 지수'}],
   changes:['교재가 더 나오지 않아도 화면이 스스로 단계를 넘기도록, 교재가 설명한 사이클 순서(조정 → 반등장 → 급락 한 차례 → 상승장 → 다음 사이클)를 규칙으로 옮겼습니다. 매일 확정 종가로 판정하며 ‘지금 단계’와 다음 단계로 넘어가는 가격 조건을 보여 줍니다.','규칙: 종가가 구간 최고가보다 20% 이상 내려가면 꺾임 확인, 저점 뒤 20거래일이 지나고 종가가 하락폭의 절반 이상을 회복하면 돌아섬 확인. 반등이 전고점을 못 넘거나 저점을 다시 깨면 이전 단계로 되돌립니다.','상승장이 끝나면 그 고점과 직전 급락 저점으로 새 사이클을 잡아 되돌림·확장 레벨을 다시 계산합니다. 그때부터 교재의 작성자 수치는 지난 사이클 것으로 표시합니다.','같은 규칙을 2016년부터 돌린 기록을 함께 봅니다.'],

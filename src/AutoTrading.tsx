@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useState} from 'react';
+import {benchmark,type IndexBar} from './benchmark';
 import './auto-trading.css';
 
 /** 자동매매(관리자 전용): PC의 봇이 비공개 저장소에 올린 상태 문서를 /api/trading으로 읽어 보여 준다. 사이트는 주문하지 않는다. */
@@ -79,11 +80,22 @@ function History({s}:{s:TradingState}){const c=s.history.closed,o=s.history.orde
  </tbody></table></div>:<p className="at-note">기록이 없습니다.</p>}
 </div>;}
 
-function Performance({s}:{s:TradingState}){const p=s.performance,eq=p.equity.slice(-30).reverse();return <div className="at-view">
+/** KODEX 200 daily closes from the published simulation input (same file the simulation tab reads). */
+function useEtf(){
+ const [etf,setEtf]=useState<IndexBar[]|null>(null),[failed,setFailed]=useState(false);
+ useEffect(()=>{let off=false;fetch('/data/live/simulation-input.json',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(new Error(String(r.status))))
+  .then(d=>{if(!off)setEtf((d?.indices?.ETF_KOSPI200 as IndexBar[]|undefined)??[]);}).catch(()=>{if(!off)setFailed(true);});return ()=>{off=true;};},[]);
+ return {etf,failed};
+}
+function Performance({s}:{s:TradingState}){const p=s.performance,{etf,failed}=useEtf();
+ const bench=benchmark(p.equity,p.base,etf??[]),b=bench.last,by=new Map(bench.rows.map(r=>[r.date,r]));
+ const eq=p.equity.slice(-30).reverse();return <div className="at-view">
  <Tiles items={[['시작 대비 수익률',pct(p.return_pct),tone(p.return_pct)],['실현 손익',won(p.realized),tone(p.realized)],['승률',p.win_rate==null?'—':`${p.win_rate}% (${p.wins}/${p.closed})`],['거래당 평균',pct(p.avg_return_pct),tone(p.avg_return_pct)],['최대 낙폭',pct(p.mdd_pct,false),p.mdd_pct?'down':'']]}/>
- <p className="at-note">시작 {p.start??'—'} · 기준 평가자산 {won(p.base)}. 같은 기간 시뮬레이션과의 비교는 거래가 쌓이면 붙입니다.</p>
+ <h3>같은 기간 KOSPI200 ETF와 비교 <small>KODEX 200을 시작일 종가에 사서 그대로 들고 있었을 때 · {b?`${bench.start} ~ ${b.date} 종가 기준`:failed?'ETF 가격을 불러오지 못했습니다':etf?'비교할 날짜가 아직 없습니다':'불러오는 중…'}</small></h3>
+ <Tiles items={[['봇 누적 수익률',pct(b?.bot),tone(b?.bot)],['KOSPI200 ETF 누적',pct(b?.etf),tone(b?.etf)],['차이(봇 − ETF)',b?.excess==null?'—':`${b.excess>0?'+':''}${b.excess.toFixed(2)}%p`,tone(b?.excess)]]}/>
+ <p className="at-note">시작 {p.start??'—'} · 기준 평가자산 {won(p.base)}. ETF는 분배금을 뺀 가격 기준이고 매매 비용은 넣지 않았습니다. 봇이 ETF보다 못하면 지수를 그냥 들고 있는 편이 나았다는 뜻입니다.</p>
  <h3>일별 평가자산 <small>최근 {eq.length}일</small></h3>
- {eq.length?<div className="at-table-wrap"><table className="at-table dated"><thead><tr><th>날짜</th><th>평가자산</th><th>현금</th><th>전일 대비</th></tr></thead><tbody>
-  {eq.map((d,i)=>{const prev=eq[i+1]?.equity,chg=prev?(d.equity/prev-1)*100:null;return <tr key={d.date}><td data-label="날짜">{d.date}</td><td data-label="평가자산">{won(d.equity)}</td><td data-label="현금">{won(d.cash)}</td><td data-label="전일 대비" className={tone(chg)}>{pct(chg)}</td></tr>;})}
+ {eq.length?<div className="at-table-wrap"><table className="at-table dated"><thead><tr><th>날짜</th><th>평가자산</th><th>현금</th><th>전일 대비</th><th>봇 누적</th><th>ETF 누적</th><th>차이</th></tr></thead><tbody>
+  {eq.map((d,i)=>{const prev=eq[i+1]?.equity,chg=prev?(d.equity/prev-1)*100:null;return <tr key={d.date}><td data-label="날짜">{d.date}</td><td data-label="평가자산">{won(d.equity)}</td><td data-label="현금">{won(d.cash)}</td><td data-label="전일 대비" className={tone(chg)}>{pct(chg)}</td><td data-label="봇 누적" className={tone(by.get(d.date)?.bot)}>{pct(by.get(d.date)?.bot)}</td><td data-label="ETF 누적" className={tone(by.get(d.date)?.etf)}>{pct(by.get(d.date)?.etf)}</td><td data-label="차이" className={tone(by.get(d.date)?.excess)}>{pct(by.get(d.date)?.excess)}</td></tr>;})}
  </tbody></table></div>:<p className="at-note">장 마감 기록이 쌓이면 표시됩니다.</p>}
 </div>;}
