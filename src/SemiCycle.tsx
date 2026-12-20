@@ -3,6 +3,7 @@ import {ResponsiveContainer,ComposedChart,Line,Bar,XAxis,YAxis,Tooltip,Cartesian
 import {AUTHOR,EPISODES,EXTEND,EXTENSIONS,RETRACE,STAGE,STORY,W_PATTERNS,convergence,cycleFrom,doubleTop,stages,windowRange,cycle,daily,depth,episode,extend,extensionCheck,retrace,rows,validSemis,weekKey,weekly,withLive,zone,type Bar as Ohlc,type Phase,type StageEvent,type StageState,type Live,type SemiData} from './semis';
 import SemiDaily from './SemiDaily';
 import SemiPlan from './SemiPlan';
+import SemiVerify from './SemiVerify';
 import './semis.css';
 
 const usd=(v:number|null|undefined,d=2)=>v==null?'—':`$${v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}`;
@@ -109,7 +110,7 @@ function StagePanel({st,match,L,H}:{st:StageState;match:boolean;L:number;H:numbe
 export default function SemiCycle(){
  const [data,setData]=useState<SemiData|null>(null),[error,setError]=useState('');
  const {quote,soxl:soxlQuote,state}=useLiveQuote(),narrow=useNarrow();
- const [tab,setTab]=useState<'plan'|'chart'|'cycle'>('plan');
+ const [tab,setTab]=useState<'plan'|'chart'|'verify'|'cycle'>('plan');
  useEffect(()=>{import('./data.ts').then(d=>d.json<unknown>('/data/live/semis/latest.json')).then(d=>{if(!validSemis(d))throw new Error('bad');setData(d);}).catch(()=>setError('반도체 지수(SOXX) 자료를 아직 불러올 수 없습니다. 다음 미국 자료 수집 뒤 표시됩니다.'));},[]);
  const view=useMemo(()=>{
   if(!data)return null;
@@ -167,9 +168,10 @@ export default function SemiCycle(){
   </div>
   <p className={`semi-live-status ${state.kind}`} role="status">{state.kind==='on'&&quote?`${fresh?'실시간 시세':'미국 장 마감 · 직전 정규장 종가'} Finnhub · 마지막 체결 ${kst(quote.time)}(한국시간) · 1분마다 갱신 · 미국 정규장(한국시간 23:30~06:00, 서머타임 때 22:30~05:00) 밖에는 직전 정규장 종가`:state.kind==='off'?`실시간 시세 꺼짐 · ${state.message??''} 하루 한 번 수집한 종가로 보여 줍니다.`:state.kind==='error'?`실시간 시세를 받지 못했습니다(${state.message}). 수집한 종가로 보여 주고 1분 뒤 다시 시도합니다.`:'실시간 시세 확인 중…'}</p>
 
-  <div className="semi-tabs" role="tablist" aria-label="반도체 지수 보기">{([['plan','오늘 판단'],['chart','단기 차트'],['cycle','장기 사이클 · 교재']] as const).map(([k,label])=><button key={k} type="button" role="tab" aria-selected={tab===k} onClick={()=>setTab(k)}>{label}</button>)}</div>
+  <div className="semi-tabs" role="tablist" aria-label="반도체 지수 보기">{([['plan','오늘 판단'],['chart','단기 차트'],['verify','주장 검증'],['cycle','장기 사이클 · 교재']] as const).map(([k,label])=><button key={k} type="button" role="tab" aria-selected={tab===k} onClick={()=>setTab(k)}>{label}</button>)}</div>
   {tab==='plan'&&<SemiPlan bars={view.bars} confirmed={view.confirmed} soxl={view.lev} soxlQuote={soxlQuote&&fresh?soxlQuote:null} soxxLive={view.isLive&&fresh} cycleHigh={c.high} second={top?.second??null} stageConfirm={st?.phase==='correction'?st.confirm:null}/>}
   {tab==='chart'&&<SemiDaily bars={view.bars} soxl={view.lev} soxlQuote={soxlQuote&&fresh?soxlQuote:null} soxxLive={view.isLive&&fresh} cycleHigh={c.high} second={top?.second??null} confirm={st?.phase==='correction'?st.confirm:null} narrow={narrow}/>}
+  {tab==='verify'&&<SemiVerify/>}
   {tab==='cycle'&&<>
   {st&&<StagePanel st={st} match={match} L={L} H={H}/>}
   {!match&&<p className="notice">교재({AUTHOR.date})가 다룬 사이클({AUTHOR.cycle.low} 저점 → {AUTHOR.cycle.high} 고점)이 끝나 새 사이클 기준으로 계산합니다. 아래 ‘작성자’ 수치와 교재 요약 글은 지난 사이클 내용입니다.</p>}

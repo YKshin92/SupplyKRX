@@ -2,6 +2,10 @@
 export type ReleaseTarget={tab:'market'|'explore'|'cases'|'simulation'|'signals'|'candidates';discovery?:'pension'|'ranks'|'rsi'|'highs';selector?:string;label:string};
 export type Release={id:string;date:string;title:string;targets:ReleaseTarget[];changes:string[];verified:string;limits?:string[];superseded?:string};
 export const RELEASES:Release[]=[
+ {id:'2026-12-20-semis-verify',date:'2026-12-20',title:'반도체 지수: ‘주장 검증’ 탭',
+  targets:[{tab:'market',selector:'.semi-tabs',label:'시장 현황 · 반도체 지수'}],
+  changes:['양봉업자 글의 주장 네 가지(4차 돌파 · 0.618에서 멈춤 · 리밸런싱 뒤 상승 · SOXL 스토캐스틱 직행)를 SOXX 25년 · SOXL 16년 일봉으로 다시 잰 결과를 봅니다. 판정 기준은 계산 전에 적어 두었습니다.','결과: 네 가지 모두 ‘확인 안 됨’ 또는 ‘뒷받침 안 됨’. 4차 돌파는 방향은 같았으나 건수가 적었고, 추세선 돌파 뒤 반등은 0.618을 넘은 경우가 69%였습니다.'],
+  verified:'사전 등록 뒤 계산(비공개 저장소 RESULTS.md) 2026-12-20',limits:['자동으로 다시 계산되지 않음(기준일 2026-12-18)','추세선 · 시도 횟수는 이 사이트 규칙','틀렸다는 뜻이 아니라 과거 자료에서 차이가 보이지 않았다는 뜻']},
  {id:'2026-12-20-semis-plan',date:'2026-12-20',title:'반도체 지수: ‘오늘 판단’ 탭 · 하락 되돌림 로그 눈금',
   targets:[{tab:'market',selector:'.semi-plan',label:'시장 현황 · 반도체 지수'}],
   changes:['반도체 지수 화면을 오늘 판단 / 단기 차트 / 장기 사이클 · 교재 탭으로 나눴습니다.','오늘 판단: 양봉업자 글(12-18 · 12-20)의 자리(152~153 → 157 매물대 → 162~164 → 전저점 재이탈)를 SOXX 가격 · 남은 거리 · SOXL 환산가와 함께 한 줄씩 보여 줍니다.','글의 체크리스트 4개(추세선을 몇 번째에 뚫었나 · 위쪽 매물대 · 목표가 0.25 · 0.5 · 되돌림 0.618)를 자료로 판정하고, 시나리오가 틀리는 조건과 견해 기록을 함께 둡니다.','이번 하락 구간 되돌림을 로그 눈금으로 바꿨습니다(0.5 = 153.28 · 0.618 = 162.99, 작성자 수치와 같은 기준). 단기 차트에 하락 추세선을 그렸습니다.'],
