@@ -57,7 +57,8 @@ export default function SemiVerify({bars}:{bars:Bar[]}){
   </LineChart></ResponsiveContainer></div>
   <p className="semi-legend">{overlay.series.map(x=><span key={x.name}><i style={{borderColor:COLOR[x.name]}}/>{x.name} · 돌파 뒤 반등 최고 {x.peak.toFixed(3)}</span>)}</p>
   <ul className="semi-notes">
-   <li>2018년과 2022년 모두 돌파 뒤 반등이 0.62~0.63에서 멈추고 저점 아래로 내려갔습니다. 작성자 글의 관찰과 자료가 일치합니다.</li>
+   <li>2018년과 2022년 모두 돌파 뒤 반등이 종가 기준 0.60~0.62(장중 고가 기준 0.62~0.63)에서 멈추고 저점 아래로 내려갔습니다. 작성자 글의 관찰과 자료가 일치합니다.</li>
+   <li>그 뒤는 달랐습니다. 2018년은 저점을 깬 뒤 돌파일로부터 60거래일 안에 하락 전 고점까지 회복했고, 2022년은 계속 내려갔습니다.</li>
    <li>다만 이 두 번은 작성자가 고른 사례입니다. 추세선 돌파 42건 전체로 보면 0.618을 넘어간 경우가 69%였습니다(아래 표).</li>
   </ul>
   <div className="semi-claims">{CLAIMS.map(c=><article key={c.claim} className={c.tone}>
