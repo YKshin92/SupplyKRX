@@ -91,3 +91,15 @@
 .semi-claims small{display:block;font-size:11px;color:var(--muted);line-height:1.5}.semi-claims span{display:block;font-size:11px;color:var(--muted);margin-top:6px}
 .semi-claims p{font-size:12px;line-height:1.55;margin:6px 0 0}.semi-claims table{margin-top:6px}
 @media(max-width:800px){.semi-claims{grid-template-columns:1fr}}
+/* 돌파 확인 단계 · 매물대 · SOXL 차트 (2026-12-20) */
+.semi-steps{list-style:none;padding:0;margin:8px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.semi-steps li{border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-width:0}.semi-steps b{display:block;font-size:12px}.semi-steps span{display:block;font-size:11px;color:var(--muted);line-height:1.45;margin-top:2px}
+.semi-steps li.ok{border-color:var(--semi-fib)}.semi-steps li.ok b::before{content:'✓ ';color:var(--semi-fib)}.semi-steps li.no{border-color:var(--semi-target)}.semi-steps li.no b::before{content:'✕ ';color:var(--semi-target)}
+.semi-steps li:not(.ok):not(.no) b::before{content:'· ';color:var(--muted)}
+.semi-profile{display:grid;gap:1px;margin-top:6px;font-size:10px;font-variant-numeric:tabular-nums}
+.semi-profile div{display:grid;grid-template-columns:44px 1fr 110px;align-items:center;gap:6px;height:11px}
+.semi-profile span{text-align:right;color:var(--muted)}.semi-profile i{display:block;height:8px;border-radius:0 3px 3px 0;background:var(--semi-box);opacity:.55}
+.semi-profile div.above i{background:var(--semi-line);opacity:.8}.semi-profile div.zone i{background:var(--semi-zone-line)}.semi-profile div.here i{background:var(--semi-up);opacity:1}
+.semi-profile em{font-style:normal;color:var(--muted)}.semi-profile div.here em,.semi-profile div.here span{color:var(--semi-up);font-weight:700}
+.semi-chart-soxl{height:240px}
+@media(max-width:1000px){.semi-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}

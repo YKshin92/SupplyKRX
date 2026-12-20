@@ -37,7 +37,21 @@ export function downTrend(bars:Bar[],low:Point){
   breaks,current,attempts,tried,height:bars[ai].high-low.price,lineAt:(date:string)=>{const i=bars.findIndex(b=>b.date===date);return i<0?null:at(slope,i);}};
 }
 /** 수렴 목표가: 돌파한 날의 추세선 가격 + (추세선 시작 고점 − 저점) × 0.25 · 0.5. */
-export const targets=(base:number,height:number)=>[0.25,0.5].map(f=>({f,price:base+height*f}));
+export const targets=(base:number,height:number)=>[0.25,0.5,0.75,1].map(f=>({f,price:base+height*f}));
+/** 돌파 확인 단계(작성자 규칙: 종가 돌파 → 2거래일 유지 → 주봉 종가 → 0.25 장악 → 돌파선 리테스트 성공) 와 돌파 장대양봉의 중심값. */
+export function confirmation(bars:Bar[],trend:NonNullable<ReturnType<typeof downTrend>>){
+ const cur=trend.current;if(!cur)return null;
+ const bi=bars.findIndex(b=>b.date===cur.date),n=bars.length-1,line=(i:number)=>trend.lineAt(bars[i].date)!;
+ const t25=cur.line+trend.height*0.25;
+ const held=bi+1<=n?bars[bi+1].close>line(bi+1):null;
+ const wd=(d:string)=>new Date(d+'T00:00:00Z').getUTCDay();
+ let weekly:boolean|null=null;
+ for(let i=bi;i<=n;i++){const end=i===n?wd(bars[i].date)===5:wd(bars[i+1].date)<wd(bars[i].date);if(end){weekly=bars[i].close>line(i);break;}}
+ let retest:'none'|'ok'|'fail'='none';
+ for(let i=bi+1;i<=n;i++){if(bars[i].low<=line(i)*1.01){ // 선의 1% 안까지 내려온 날만 리테스트로 본다retest=bars[i].close>line(i)?'ok':'fail';}}
+ const b=bars[bi];
+ return {date:cur.date,held,weekly,captured:bars[n].close>=t25,everCaptured:bars.slice(bi).some(x=>x.close>=t25),target25:t25,retest,center:(b.open+b.close)/2,centerDate:b.date};
+}
 
 /** 매물대: 기간 안 거래량을 그날 저가~고가에 고르게 나눠 가격대별로 합친 것. step 달러 단위. */
 export function volumeProfile(bars:Bar[],from:string,step=2){
@@ -69,4 +83,8 @@ export const VIEWS=[
  {date:'2026-12-20',title:'리밸런싱 · SOXL 스토캐스틱',stance:'한 번 더 상승 기대',points:['12-18 장 마감 뒤 지수 리밸런싱(21일부터 적용) — 과거 리밸런싱 뒤 오른 경우가 많았고 2022년 3월 구간과 비슷하다고 봄','SOXL 일봉 스토캐스틱(5,3,3)이 과매도에서 한 번도 꺾이지 않고 과열까지 올라온 것을 강세로 해석','SOXX가 저점을 높인 자리라 추가 상승을 기대']},
 ] as const;
 /** 작성자가 짚은 자리(2026-12-18 · 12-20 글). */
-export const AUTHOR_SPOTS={date:'2026-12-20',pause:[152,153] as [number,number],supply:157,max:[162,164] as [number,number],retrace:{'0.5':153.28,'0.618':162.98} as Record<string,number>,attempt:4};
+/** 2018 · 2022년 비교 구간(작성자 글의 고점 · 저점 · 반등 고점을 자료에서 찾은 날짜). */
+export const ANALOGS=[{name:'2018년',high:'2018-09-25',low:'2018-10-29',breakout:'2018-11-28'},{name:'2022년',high:'2022-01-04',low:'2022-03-14',breakout:'2022-03-17'}] as const;
+/** SOXX 상위 10종목 비중(%, 리밸런싱 전 12-17 → 뒤 12-18, 작성자 글에서 옮김 · 자동 갱신 아님). */
+export const WEIGHTS={before:'2026-12-17',after:'2026-12-18',effective:'2026-12-21',rows:[['브로드컴',9.81,9.93],['AMD',9.06,9.28],['마이크론',8.05,8.15],['인텔',6.05,6.03],['엔비디아',5.84,5.67],['텍사스 인스트루먼트',5.24,5.22],['아날로그 디바이스',4.71,4.69],['퀄컴',4.54,4.50],['TSMC',3.11,3.07],['SK하이닉스 ADR',3.01,2.87]] as [string,number,number][]};
+export const AUTHOR_SPOTS={date:'2026-12-20',path:125,floor:104,pause:[152,153] as [number,number],supply:157,max:[162,164] as [number,number],retrace:{'0.5':153.28,'0.618':162.98} as Record<string,number>,attempt:4};

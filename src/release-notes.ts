@@ -2,6 +2,10 @@
 export type ReleaseTarget={tab:'market'|'explore'|'cases'|'simulation'|'signals'|'candidates';discovery?:'pension'|'ranks'|'rsi'|'highs';selector?:string;label:string};
 export type Release={id:string;date:string;title:string;targets:ReleaseTarget[];changes:string[];verified:string;limits?:string[];superseded?:string};
 export const RELEASES:Release[]=[
+ {id:'2026-12-20-semis-refine',date:'2026-12-20',title:'반도체 지수: 돌파 확인 단계 · 매물대 · SOXL 차트 · 2018 · 2022 겹쳐 보기',
+  targets:[{tab:'market',selector:'.semi-tabs',label:'시장 현황 · 반도체 지수'}],
+  changes:['오늘 판단: 작성자 규칙(종가 돌파 → 2거래일 유지 → 주봉 종가 → 0.25 장악 → 리테스트)에 따른 돌파 확인 단계를 더했습니다. 추세선을 넘었어도 0.25를 장악하기 전에는 ‘확정 전’으로 표시합니다. 틀리는 조건에 돌파 장대양봉의 중심값을 1차 경계선으로 넣고, 시나리오 지도에 약 125달러 되밀림과 약 104달러 바닥을 이었습니다.','단기 차트: 가격대별 거래량(매물대) 막대, SOXL 일봉과 SOXL 스토캐스틱, RSI 추세선, 60일 이격도, SOXX 상위 10종목 비중(리밸런싱 전후)을 더했습니다.','주장 검증: 2018 · 2022년과 지금을 추세선 돌파일에 맞춰 겹쳐 봅니다. 두 해 모두 반등이 0.62~0.63에서 멈춘 것을 자료로 확인했습니다.'],
+  verified:'확인 단계 계산 시험 · 화면 확인 2026-12-20',limits:['구성 종목 비중은 글에서 옮긴 고정값','추세선 · 0.25 목표는 이 사이트 규칙','작성자 견해 요약이며 투자 권유가 아님']},
  {id:'2026-12-20-semis-verify',date:'2026-12-20',title:'반도체 지수: ‘주장 검증’ 탭',
   targets:[{tab:'market',selector:'.semi-tabs',label:'시장 현황 · 반도체 지수'}],
   changes:['양봉업자 글의 주장 네 가지(4차 돌파 · 0.618에서 멈춤 · 리밸런싱 뒤 상승 · SOXL 스토캐스틱 직행)를 SOXX 25년 · SOXL 16년 일봉으로 다시 잰 결과를 봅니다. 판정 기준은 계산 전에 적어 두었습니다.','결과: 네 가지 모두 ‘확인 안 됨’ 또는 ‘뒷받침 안 됨’. 4차 돌파는 방향은 같았으나 건수가 적었고, 추세선 돌파 뒤 반등은 0.618을 넘은 경우가 69%였습니다.'],
