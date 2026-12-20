@@ -48,7 +48,7 @@ export function confirmation(bars:Bar[],trend:NonNullable<ReturnType<typeof down
  let weekly:boolean|null=null;
  for(let i=bi;i<=n;i++){const end=i===n?wd(bars[i].date)===5:wd(bars[i+1].date)<wd(bars[i].date);if(end){weekly=bars[i].close>line(i);break;}}
  let retest:'none'|'ok'|'fail'='none';
- for(let i=bi+1;i<=n;i++){if(bars[i].low<=line(i)*1.01){ // 선의 1% 안까지 내려온 날만 리테스트로 본다retest=bars[i].close>line(i)?'ok':'fail';}}
+ for(let i=bi+1;i<=n;i++){/* 선의 1% 안까지 내려온 날만 리테스트로 본다 */if(bars[i].low<=line(i)*1.01){retest=bars[i].close>line(i)?'ok':'fail';}}
  const b=bars[bi];
  return {date:cur.date,held,weekly,captured:bars[n].close>=t25,everCaptured:bars.slice(bi).some(x=>x.close>=t25),target25:t25,retest,center:(b.open+b.close)/2,centerDate:b.date};
 }
