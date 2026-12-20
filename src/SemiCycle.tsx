@@ -2,6 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {ResponsiveContainer,ComposedChart,Line,Bar,XAxis,YAxis,Tooltip,CartesianGrid,ReferenceLine,ReferenceArea,ReferenceDot} from 'recharts';
 import {AUTHOR,EPISODES,EXTEND,EXTENSIONS,RETRACE,STAGE,STORY,W_PATTERNS,convergence,cycleFrom,doubleTop,stages,windowRange,cycle,daily,depth,episode,extend,extensionCheck,retrace,rows,validSemis,weekKey,weekly,withLive,zone,type Bar as Ohlc,type Phase,type StageEvent,type StageState,type Live,type SemiData} from './semis';
 import SemiDaily from './SemiDaily';
+import SemiPlan from './SemiPlan';
 import './semis.css';
 
 const usd=(v:number|null|undefined,d=2)=>v==null?'—':`$${v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}`;
@@ -108,6 +109,7 @@ function StagePanel({st,match,L,H}:{st:StageState;match:boolean;L:number;H:numbe
 export default function SemiCycle(){
  const [data,setData]=useState<SemiData|null>(null),[error,setError]=useState('');
  const {quote,soxl:soxlQuote,state}=useLiveQuote(),narrow=useNarrow();
+ const [tab,setTab]=useState<'plan'|'chart'|'cycle'>('plan');
  useEffect(()=>{import('./data.ts').then(d=>d.json<unknown>('/data/live/semis/latest.json')).then(d=>{if(!validSemis(d))throw new Error('bad');setData(d);}).catch(()=>setError('반도체 지수(SOXX) 자료를 아직 불러올 수 없습니다. 다음 미국 자료 수집 뒤 표시됩니다.'));},[]);
  const view=useMemo(()=>{
   if(!data)return null;
@@ -142,7 +144,7 @@ export default function SemiCycle(){
   ];
   const match=c.low.date===AUTHOR.cycle.low&&c.high.date===AUTHOR.cycle.high;
   const lev=data.leveraged?.prices?.length?rows(data.leveraged.prices):null;
-  return {bars,lev,st,match,conv,top,ws,pattern,stats,isLive:merged.live,c,L,H,last,prev,fib,ext,now,deepest,next,long,episodes,extensions,recent,wk,
+  return {bars,confirmed,lev,st,match,conv,top,ws,pattern,stats,isLive:merged.live,c,L,H,last,prev,fib,ext,now,deepest,next,long,episodes,extensions,recent,wk,
    bandTop:retrace(L,H,0.382),bandBottom:retrace(L,H,0.618),target:extend(L,H,1.272)};
  },[data,quote]);
  if(error)return <p className="notice">{error}</p>;
@@ -165,8 +167,11 @@ export default function SemiCycle(){
   </div>
   <p className={`semi-live-status ${state.kind}`} role="status">{state.kind==='on'&&quote?`${fresh?'실시간 시세':'미국 장 마감 · 직전 정규장 종가'} Finnhub · 마지막 체결 ${kst(quote.time)}(한국시간) · 1분마다 갱신 · 미국 정규장(한국시간 23:30~06:00, 서머타임 때 22:30~05:00) 밖에는 직전 정규장 종가`:state.kind==='off'?`실시간 시세 꺼짐 · ${state.message??''} 하루 한 번 수집한 종가로 보여 줍니다.`:state.kind==='error'?`실시간 시세를 받지 못했습니다(${state.message}). 수집한 종가로 보여 주고 1분 뒤 다시 시도합니다.`:'실시간 시세 확인 중…'}</p>
 
+  <div className="semi-tabs" role="tablist" aria-label="반도체 지수 보기">{([['plan','오늘 판단'],['chart','단기 차트'],['cycle','장기 사이클 · 교재']] as const).map(([k,label])=><button key={k} type="button" role="tab" aria-selected={tab===k} onClick={()=>setTab(k)}>{label}</button>)}</div>
+  {tab==='plan'&&<SemiPlan bars={view.bars} confirmed={view.confirmed} soxl={view.lev} soxlQuote={soxlQuote&&fresh?soxlQuote:null} soxxLive={view.isLive&&fresh} cycleHigh={c.high} second={top?.second??null} stageConfirm={st?.phase==='correction'?st.confirm:null}/>}
+  {tab==='chart'&&<SemiDaily bars={view.bars} soxl={view.lev} soxlQuote={soxlQuote&&fresh?soxlQuote:null} soxxLive={view.isLive&&fresh} cycleHigh={c.high} second={top?.second??null} confirm={st?.phase==='correction'?st.confirm:null} narrow={narrow}/>}
+  {tab==='cycle'&&<>
   {st&&<StagePanel st={st} match={match} L={L} H={H}/>}
-  <SemiDaily bars={view.bars} soxl={view.lev} soxlQuote={soxlQuote&&fresh?soxlQuote:null} soxxLive={view.isLive&&fresh} cycleHigh={c.high} second={top?.second??null} confirm={st?.phase==='correction'?st.confirm:null} narrow={narrow}/>
   {!match&&<p className="notice">교재({AUTHOR.date})가 다룬 사이클({AUTHOR.cycle.low} 저점 → {AUTHOR.cycle.high} 고점)이 끝나 새 사이클 기준으로 계산합니다. 아래 ‘작성자’ 수치와 교재 요약 글은 지난 사이클 내용입니다.</p>}
 
   <section className="semi-block" aria-label="SOXX 장기 차트">
@@ -258,6 +263,7 @@ export default function SemiCycle(){
     <li>가격은 분할만 조정한 값(배당 미포함)으로, TradingView 같은 일반 가격 차트와 같은 기준입니다. 지금 사이클은 최근 3년 최고가와 그 전 18개월 최저가로 자동으로 잡으며, 새 고점이 나오면 레벨도 따라 바뀝니다.</li>
    </ul>
   </section>
+  </>}
   <p className="source-note">SOXX(iShares Semiconductor ETF) · {data.source} · 기준일 {data.as_of}(미국 현지 거래일) · 로그 피보나치: 되돌림 = 고점 × (저점/고점)^r, 확장 = 저점 × (고점/저점)^k · 작성자 수치와 시나리오는 {AUTHOR.source}({AUTHOR.date})를 요약 · 투자 권유 아님</p>
  </div>;
 }

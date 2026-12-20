@@ -19,7 +19,8 @@ export function rsi(closes:number[],n=14):(number|null)[]{
  }
  return out;
 }
-/** 이번 하락 구간: 고점 = 사이클 고점 뒤 두 번째 고점(쌍봉의 둘째 봉우리)이 저점보다 앞이면 그것, 아니면 사이클 고점. 저점 = 고점 뒤 최저가. 일반(선형) 눈금. */
+/** 이번 하락 구간: 고점 = 사이클 고점 뒤 두 번째 고점(쌍봉의 둘째 봉우리)이 저점보다 앞이면 그것, 아니면 사이클 고점. 저점 = 고점 뒤 최저가.
+ *  로그 눈금(2026-12-20~): 양봉업자 글의 0.5 = 153.28 · 0.618 = 162.98 과 같은 기준. 처음(12-20 오전)에는 일반 눈금이었다. */
 export function swing(bars:Bar[],cycleHigh:Point,second:Point|null){
  let low:Point|null=null;
  for(const b of bars)if(b.date>cycleHigh.date&&(!low||b.low<low.price))low={date:b.date,price:b.low};
@@ -27,7 +28,8 @@ export function swing(bars:Bar[],cycleHigh:Point,second:Point|null){
  const high=second&&second.date<low.date?second:cycleHigh;
  if(!(high.price>low.price))return null;
  const last=bars[bars.length-1].close;
- return {high,low,levels:SWING.map(r=>({r,price:low!.price+(high.price-low!.price)*r})),position:(last-low.price)/(high.price-low.price)};
+ const ratio=high.price/low.price;
+ return {high,low,levels:SWING.map(r=>({r,price:low!.price*Math.pow(ratio,r)})),position:Math.log(last/low.price)/Math.log(ratio)};
 }
 /** SOXL price if SOXX goes from `soxx` to `target`: in one session (simple 3×) and as a smooth multi-day move (compounded). Real paths with swings end lower. */
 export function soxlAt(soxx:number,soxl:number,target:number,factor=3){

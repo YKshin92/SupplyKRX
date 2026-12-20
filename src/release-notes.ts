@@ -2,6 +2,10 @@
 export type ReleaseTarget={tab:'market'|'explore'|'cases'|'simulation'|'signals'|'candidates';discovery?:'pension'|'ranks'|'rsi'|'highs';selector?:string;label:string};
 export type Release={id:string;date:string;title:string;targets:ReleaseTarget[];changes:string[];verified:string;limits?:string[];superseded?:string};
 export const RELEASES:Release[]=[
+ {id:'2026-12-20-semis-plan',date:'2026-12-20',title:'반도체 지수: ‘오늘 판단’ 탭 · 하락 되돌림 로그 눈금',
+  targets:[{tab:'market',selector:'.semi-plan',label:'시장 현황 · 반도체 지수'}],
+  changes:['반도체 지수 화면을 오늘 판단 / 단기 차트 / 장기 사이클 · 교재 탭으로 나눴습니다.','오늘 판단: 양봉업자 글(12-18 · 12-20)의 자리(152~153 → 157 매물대 → 162~164 → 전저점 재이탈)를 SOXX 가격 · 남은 거리 · SOXL 환산가와 함께 한 줄씩 보여 줍니다.','글의 체크리스트 4개(추세선을 몇 번째에 뚫었나 · 위쪽 매물대 · 목표가 0.25 · 0.5 · 되돌림 0.618)를 자료로 판정하고, 시나리오가 틀리는 조건과 견해 기록을 함께 둡니다.','이번 하락 구간 되돌림을 로그 눈금으로 바꿨습니다(0.5 = 153.28 · 0.618 = 162.99, 작성자 수치와 같은 기준). 단기 차트에 하락 추세선을 그렸습니다.'],
+  verified:'추세선 · 목표가 · 매물대 계산 시험 · 실제 자료에서 작성자 수치와 대조 · 화면 확인 2026-12-20',limits:['추세선 · 목표가 · 매물대 규칙은 이 사이트가 정한 것(작성자 계산법과 다를 수 있음)','작성자 견해 요약이며 투자 권유가 아님','견해 기록은 새 글을 전달받을 때만 갱신']},
  {id:'2026-12-20-semis-daily',date:'2026-12-20',title:'반도체 지수: 단기 흐름(일봉) · 저항 구간 · SOXL 환산',
   targets:[{tab:'market',selector:'.semi-daily',label:'시장 현황 · 반도체 지수'}],
   changes:['SOXX 일봉 차트를 더했습니다. 이동평균 5 · 20 · 60 · 120일, 거래량, RSI(14), 스토캐스틱(5,3,3)을 한 날짜 축으로 봅니다.','이번 하락 구간(10월 고점 → 11월 저점)의 되돌림 0.236~0.786과 직접 정한 1 · 2차 저항 구간(152.05~154.35, 162.93~164.45), 반등장 확인 기준을 차트에 표시합니다.','거래 대상인 SOXL로 환산합니다. SOXX가 각 레벨에 닿을 때의 SOXL 예상 가격(하루 만에 갈 때 ~ 며칠에 걸쳐 갈 때)을 표로 보여 주고, 최근 5 · 20 · 60거래일 동안 SOXL이 단순 3배와 얼마나 벌어졌는지도 함께 봅니다. SOXL 실시간 시세와 일봉을 받기 시작했습니다.'],

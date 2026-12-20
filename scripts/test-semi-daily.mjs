@@ -17,8 +17,8 @@ test('swing uses the second peak when it precedes the low; levels are linear',()
  const bars=[bar('2026-06-22',215,218.65,210),bar('2026-10-02',195,198.71,190),bar('2026-11-25',128,128,118.11),bar('2026-12-17',148.78)];
  const s=swing(bars,{date:'2026-06-22',price:218.65},{date:'2026-10-02',price:198.71});
  assert.equal(s.high.price,198.71);assert.equal(s.low.price,118.11);
- assert.ok(Math.abs(s.levels[1].price-148.90)<0.01);assert.ok(Math.abs(s.levels[2].price-158.41)<0.01);
- assert.ok(Math.abs(s.position-(148.78-118.11)/80.6)<1e-9);
+ assert.ok(Math.abs(s.levels[2].price-Math.sqrt(198.71*118.11))<1e-9);assert.ok(Math.abs(s.levels[3].price-118.11*(198.71/118.11)**0.618)<1e-9);
+ assert.ok(Math.abs(s.position-Math.log(148.78/118.11)/Math.log(198.71/118.11))<1e-9);
  assert.equal(swing(bars,{date:'2026-06-22',price:218.65},{date:'2026-12-01',price:150}).high.price,218.65);
  assert.equal(swing(bars.slice(0,1),{date:'2026-06-22',price:218.65},null),null);
 });

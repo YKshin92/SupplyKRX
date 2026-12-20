@@ -6,6 +6,7 @@ import StochChart from './StochChart';
 import VolumeChart from './VolumeChart';
 import {stochastic} from './stochastic';
 import {MAS,ZONES,ZONES_SET,pair,rsi,sma,soxlAt,swing,tracking} from './semi-daily';
+import {downTrend} from './semi-plan';
 import type {Bar,Live,Point} from './semis';
 
 const usd=(v:number|null|undefined,d=2)=>v==null?'—':`$${v.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}`;
@@ -20,7 +21,8 @@ export default function SemiDaily({bars,soxl,soxlQuote,soxxLive,cycleHigh,second
   const closes=bars.map(b=>b.close),ma=MAS.map(n=>sma(closes,n)),r=rsi(closes),st=stochastic(bars);
   const all=bars.map((b,i)=>({...b,wick:[b.low,b.high] as [number,number],ma5:ma[0][i],ma20:ma[1][i],ma60:ma[2][i],ma120:ma[3][i],rsi:r[i],previousClose:i?bars[i-1].close:null}));
   const from=Math.max(0,bars.length-SPAN),rows=all.slice(from),last=all[all.length-1],prev=all[all.length-2];
-  return {rows,last,prev,stoch:st.slice(from),k:st[st.length-1],sw:swing(bars,cycleHigh,second),
+  const sw=swing(bars,cycleHigh,second),trend=sw?downTrend(bars,sw.low):null;
+  return {rows,last,prev,stoch:st.slice(from),k:st[st.length-1],sw,trend,
    track:soxl?[5,20,60].map(n=>tracking(bars,soxl,n)).filter(<T,>(x:T|null):x is T=>x!=null):[]};
  },[bars,soxl,cycleHigh,second]);
  const {rows,last,sw}=v,price=last.close;
@@ -41,7 +43,7 @@ export default function SemiDaily({bars,soxl,soxlQuote,soxxLive,cycleHigh,second
   ...(sw?[{name:`이번 저점(${sw.low.date.slice(5)})`,price:sw.low.price,kind:'low'}]:[]),
  ].sort((a,b)=>b.price-a.price);
  return <section className="semi-block semi-daily" aria-label="SOXX 단기 흐름">
-  <h4>단기 흐름 <small>SOXX 일봉 · 최근 {rows.length}거래일 · 일반 눈금 · 이동평균 5 · 20 · 60 · 120일 · 보라 띠 = 직접 정한 저항 구간({ZONES_SET})</small></h4>
+  <h4>단기 흐름 <small>SOXX 일봉 · 최근 {rows.length}거래일 · 이동평균 5 · 20 · 60 · 120일 · 보라 띠 = 직접 정한 저항 구간({ZONES_SET})</small></h4>
   <div className="semi-cards daily">
    <article><span>이동평균</span><b>{above}/{known}개 위</b><small>{order} · 20일선 {usd(last.ma20)}({pct(last.ma20?price/last.ma20-1:null)})</small></article>
    <article><span>RSI(14)</span><b>{last.rsi==null?'—':last.rsi.toFixed(1)}</b><small>{last.rsi==null?'':last.rsi<30?'30 미만 과매도 구간':last.rsi>=70?'70 이상 과매수 구간':'30~70'} · 전일 {v.prev?.rsi==null?'—':v.prev.rsi.toFixed(1)}</small></article>
@@ -58,10 +60,11 @@ export default function SemiDaily({bars,soxl,soxlQuote,soxxLive,cycleHigh,second
    {confirm!=null&&confirm<=hi&&<ReferenceLine y={confirm} stroke="var(--semi-target)" strokeDasharray="6 3" label={{value:narrow?`확인 $${confirm.toFixed(0)}`:`반등장 확인 $${confirm.toFixed(1)}`,position:'insideBottomRight',fontSize:10,fill:'var(--semi-target)'}}/>}
    <Tooltip content={({active,payload,label})=>{const r=payload?.[0]?.payload as (typeof rows)[number]|undefined;if(!active||!r)return null;const c=r.previousClose?r.close/r.previousClose-1:null;
     return <div className="chart-tip"><strong>{label}</strong><div>시가 {usd(r.open)} · 고가 {usd(r.high)}</div><div>저가 {usd(r.low)} · 종가 {usd(r.close)} <span className={tone(c)}>({pct(c,2)})</span></div><div>5일 {usd(r.ma5)} · 20일 {usd(r.ma20)}</div><div>60일 {usd(r.ma60)} · 120일 {usd(r.ma120)}</div></div>;}}/>
+   {v.trend&&rows.some(r=>r.date===v.trend!.anchor.date)&&<ReferenceLine segment={[{x:v.trend.anchor.date,y:v.trend.anchor.price},{x:last.date,y:v.trend.today}]} stroke="var(--semi-trend)" strokeWidth={1.6} ifOverflow="hidden"/>}
    <RBar dataKey="wick" name="일봉" shape={<Candle/>} maxBarSize={9} isAnimationActive={false}/>
    {MAS.map((n,i)=><Line key={n} dataKey={`ma${n}`} name={`${n}일선`} stroke={MA_COLOR[i]} strokeWidth={1.4} dot={false} activeDot={false} connectNulls={false} isAnimationActive={false}/>)}
   </ComposedChart></ResponsiveContainer></div>
-  <p className="semi-legend">{MAS.map((n,i)=><span key={n}><i style={{borderColor:MA_COLOR[i]}}/>{n}일선 {usd(mas[i])}</span>)}<span><i className="zone"/>직접 정한 저항 구간</span><span><i className="box"/>이번 하락 구간 되돌림(일반 눈금)</span><span><i className="target"/>반등장 확인 기준</span></p>
+  <p className="semi-legend">{MAS.map((n,i)=><span key={n}><i style={{borderColor:MA_COLOR[i]}}/>{n}일선 {usd(mas[i])}</span>)}<span><i className="zone"/>직접 정한 저항 구간</span><span><i className="box"/>이번 하락 구간 되돌림(로그 눈금)</span><span><i className="trend"/>하락 추세선{v.trend?.current?` · ${v.trend.current.date.slice(5)} 돌파`:''}</span><span><i className="target"/>반등장 확인 기준</span></p>
   <h5 className="stoch-title">거래량</h5>
   <VolumeChart data={rows} syncId={SYNC} yWidth={Y} margin={{left:0,right:narrow?70:112}}/>
   <h5 className="stoch-title">RSI(14) <small>Wilder · 30 미만 파랑 · 70 이상 빨강</small></h5>

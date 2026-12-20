@@ -65,3 +65,20 @@
 .semi-table td.positive{color:var(--up,#d23f4c)}
 @media(max-width:1000px){.semi-cards.daily{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.semi-cards.daily{grid-template-columns:repeat(2,minmax(0,1fr))}.semi-chart-daily{height:300px}.semi-chart-osc{height:115px}}
+/* 오늘 판단 · 화면 안 탭 (2026-12-20) */
+.semi-tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:8px}
+.semi-tabs button{border:1px solid var(--border);background:transparent;color:inherit;border-radius:999px;padding:5px 14px;font-size:13px;cursor:pointer}
+.semi-tabs button[aria-selected=true]{background:var(--semi-fib);border-color:var(--semi-fib);color:#fff;font-weight:700}
+.semi-plan{border-top:0;padding-top:0}.semi-sub{margin-top:18px!important}
+.semi-table.plan td{white-space:normal;vertical-align:top}.semi-table.plan td:nth-child(3),.semi-table.plan td:nth-child(4),.semi-table.plan td:nth-child(5){white-space:nowrap}.semi-table.plan td b{display:block}
+.semi-checks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px}
+.semi-checks article{border:1px solid var(--border);border-radius:8px;padding:10px 12px;min-width:0}.semi-checks article.ok{border-color:var(--semi-fib)}
+.semi-checks span{display:block;font-size:11px;color:var(--muted)}.semi-checks b{display:block;font-size:17px;margin:4px 0;font-variant-numeric:tabular-nums}
+.semi-checks small{display:block;font-size:11px;color:var(--muted);line-height:1.5}.semi-checks em{display:block;font-style:normal;font-size:11px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);line-height:1.5}
+.semi-notes.strong{color:inherit}.semi-notes.strong li{margin-bottom:4px}
+.semi-views{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:8px}
+.semi-views>li{border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:baseline}
+.semi-views>li>span{font-size:11px;color:var(--muted)}.semi-views>li>b{font-size:13px}.semi-views>li>em{font-style:normal;font-size:11px;font-weight:700;color:var(--semi-fib)}
+.semi-views>li>small{grid-column:1/-1;font-size:11px;color:var(--muted)}.semi-views>li>ul{grid-column:1/-1;margin:4px 0 0;padding-left:16px;font-size:12px;line-height:1.55}
+@media(max-width:1000px){.semi-checks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.semi-checks{grid-template-columns:1fr}.semi-views>li{grid-template-columns:1fr}}
