@@ -61,6 +61,16 @@ def main():
         raise SystemExit(f'SOXX history looks incomplete: {len(prices)} bars from {prices[0][0] if prices else None}')
     out = dict(schema_version=1, symbol=SYMBOL, name=NAME, source='Yahoo Finance chart API (split-adjusted close)',
                fetched_at=datetime.now(timezone.utc).isoformat(timespec='seconds'), as_of=prices[-1][0], prices=prices)
+    # SOXL (Direxion Daily Semiconductor Bull 3X): the instrument actually traded; used for the SOXX → SOXL conversion
+    # and the tracking table. Optional: a failure here must not block the SOXX update.
+    try:
+        lev = bars('SOXL')
+        if len(lev) < 1000:
+            raise RuntimeError(f'only {len(lev)} bars')
+        out['leveraged'] = dict(symbol='SOXL', name='Direxion Daily Semiconductor Bull 3X Shares', factor=3, as_of=lev[-1][0], prices=lev)
+        print(f'SOXL: {len(lev)} sessions {lev[0][0]} ~ {lev[-1][0]}')
+    except Exception as error:
+        print(f'SOXL skipped: {error}')
     path = a.root / 'data/live/semis.json'
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')

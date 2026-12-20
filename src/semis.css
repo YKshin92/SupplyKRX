@@ -55,3 +55,13 @@
 .semi-roadmap b em.done{background:var(--muted)}.semi-roadmap li.done{opacity:.75}
 .semi-stage-now{font-size:12px;margin:10px 0 0;color:var(--muted)}.semi-stage-now b{color:var(--text,inherit)}
 .semi-table tr.failed td{color:var(--muted)}
+/* 단기 흐름 (2026-12-20): SOXX daily chart with MAs, oscillators, user resistance zones and SOXL conversion */
+:root{--ma5:#2e9e6b;--ma20:#d2453d;--ma60:#6b4fc4;--ma120:#e08a2c;--semi-zone:#8a5cd62e;--semi-zone-line:#7a45c9}
+[data-theme=dark]{--ma5:#5fd3a0;--ma20:#ff7f78;--ma60:#a892ff;--ma120:#ffb561;--semi-zone:#a892ff33;--semi-zone-line:#c1b0ff}
+.semi-chart-daily{height:380px}.semi-chart-osc{height:130px}
+.semi-cards.daily{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:10px}.semi-cards.daily b{font-size:17px}.semi-cards article.zone{border-color:var(--semi-zone-line)}
+.semi-legend i.zone{height:10px;border:1px solid var(--semi-zone-line);background:var(--semi-zone);border-radius:2px}
+.semi-table tr.zone td:first-child{color:var(--semi-zone-line);font-weight:700}.semi-table tr.stage td:first-child{color:var(--semi-target);font-weight:700}.semi-table tr.near td{background:var(--semi-band)}
+.semi-table td.positive{color:var(--up,#d23f4c)}
+@media(max-width:1000px){.semi-cards.daily{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.semi-cards.daily{grid-template-columns:repeat(2,minmax(0,1fr))}.semi-chart-daily{height:300px}.semi-chart-osc{height:115px}}

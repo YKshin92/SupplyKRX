@@ -2,6 +2,10 @@
 export type ReleaseTarget={tab:'market'|'explore'|'cases'|'simulation'|'signals'|'candidates';discovery?:'pension'|'ranks'|'rsi'|'highs';selector?:string;label:string};
 export type Release={id:string;date:string;title:string;targets:ReleaseTarget[];changes:string[];verified:string;limits?:string[];superseded?:string};
 export const RELEASES:Release[]=[
+ {id:'2026-12-20-semis-daily',date:'2026-12-20',title:'반도체 지수: 단기 흐름(일봉) · 저항 구간 · SOXL 환산',
+  targets:[{tab:'market',selector:'.semi-daily',label:'시장 현황 · 반도체 지수'}],
+  changes:['SOXX 일봉 차트를 더했습니다. 이동평균 5 · 20 · 60 · 120일, 거래량, RSI(14), 스토캐스틱(5,3,3)을 한 날짜 축으로 봅니다.','이번 하락 구간(10월 고점 → 11월 저점)의 되돌림 0.236~0.786과 직접 정한 1 · 2차 저항 구간(152.05~154.35, 162.93~164.45), 반등장 확인 기준을 차트에 표시합니다.','거래 대상인 SOXL로 환산합니다. SOXX가 각 레벨에 닿을 때의 SOXL 예상 가격(하루 만에 갈 때 ~ 며칠에 걸쳐 갈 때)을 표로 보여 주고, 최근 5 · 20 · 60거래일 동안 SOXL이 단순 3배와 얼마나 벌어졌는지도 함께 봅니다. SOXL 실시간 시세와 일봉을 받기 시작했습니다.'],
+  verified:'이동평균 · RSI · 환산 계산 시험 · 화면 확인 2026-12-20',limits:['저항 구간은 직접 정한 값이라 자동으로 바뀌지 않음','SOXL 예상가는 어림값(오르내리며 가면 더 낮음)','지표는 성과를 검증하지 않은 참고 표시']},
  {id:'2026-12-05-rename-benchmark',date:'2026-12-05',title:'이름 변경: 주식 전략 연구소 · 자동매매 성과에 KOSPI200 ETF 비교',
   targets:[{tab:'market',label:'주식 전략 연구소'}],
   changes:['사이트 이름을 ‘연기금 수급 연구소’에서 ‘주식 전략 연구소’로 바꿨습니다. 주소(supply-krx.vercel.app)와 기능은 그대로입니다.','자동매매 · 매매 성과에 ‘같은 기간 KOSPI200 ETF와 비교’를 더했습니다. 봇 시작일 종가에 KODEX 200을 사서 그대로 들고 있었을 때의 누적 수익률과 봇의 차이를 항상 나란히 보여 주고, 일별 표에도 봇 누적 · ETF 누적 · 차이를 넣었습니다.'],

@@ -3,8 +3,8 @@
  *  (AUTHOR); everything else is recomputed from Yahoo split-adjusted daily bars so it moves with the data.
  *  All Fibonacci levels are on a log scale (the trader's chart: 0.382·0.5·0.618 = 123.5·103.5·86.8 are equal ratios). */
 export type SemiRow=[string,number,number,number,number,number];
-export type SemiData={schema_version:1;symbol:string;name:string;source:string;fetched_at?:string;as_of:string;prices:SemiRow[]};
-export type Bar={date:string;open:number;high:number;low:number;close:number};
+export type SemiData={schema_version:1;symbol:string;name:string;source:string;fetched_at?:string;as_of:string;prices:SemiRow[];leveraged?:{symbol:string;name:string;factor:number;as_of:string;prices:SemiRow[]}|null};
+export type Bar={date:string;open:number;high:number;low:number;close:number;volume?:number};
 export type Point={date:string;price:number};
 
 export const RETRACE=[0.236,0.382,0.5,0.618] as const;
@@ -14,7 +14,8 @@ export function validSemis(d:unknown):d is SemiData{
  const x=d as SemiData;
  return !!x&&x.schema_version===1&&Array.isArray(x.prices)&&x.prices.length>100&&x.prices.every(r=>Array.isArray(r)&&/^\d{4}-\d{2}-\d{2}$/.test(r[0])&&r.slice(1,5).every(v=>typeof v==='number'&&v>0));
 }
-export const daily=(d:SemiData):Bar[]=>d.prices.map(([date,open,high,low,close])=>({date,open,high,low,close}));
+export const rows=(p:SemiRow[]):Bar[]=>p.map(([date,open,high,low,close,volume])=>({date,open,high,low,close,volume}));
+export const daily=(d:SemiData):Bar[]=>rows(d.prices);
 
 /** Monday of the ISO week of a YYYY-MM-DD date. */
 export function weekKey(date:string){const t=new Date(date+'T00:00:00Z');const dow=(t.getUTCDay()+6)%7;t.setUTCDate(t.getUTCDate()-dow);return t.toISOString().slice(0,10);}
